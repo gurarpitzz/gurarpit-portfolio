@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Maximize2, X } from "lucide-react";
 import { RESEARCH_ITEMS } from "@/data/portfolio";
+import ResearchSketch from "@/components/ui/ResearchSketches";
 
 interface LightboxCert {
   src: string;
@@ -57,11 +58,31 @@ export default function ResearchSection() {
                   <p className="text-[12px] text-ink-soft font-medium">
                     {item.date}
                   </p>
+                  {!hasCerts && item.links.length > 0 && (
+                    <div className="hidden lg:flex flex-wrap gap-2 pt-3">
+                      {item.links.map((lk) => (
+                        <a
+                          key={lk.label}
+                          href={lk.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="wave-target inline-flex items-center gap-1 text-[12px] font-semibold px-3.5 py-1.5 rounded-full border border-ink/25 hover:border-ink transition-colors"
+                        >
+                          <span className="wave-window">
+                            <span className="wave-glyph" data-char={lk.label}>
+                              {lk.label}
+                            </span>
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div
                   className={`${
-                    hasCerts ? "lg:col-span-4" : "lg:col-span-6"
+                    hasCerts ? "lg:col-span-4" : "lg:col-span-5"
                   } space-y-3`}
                 >
                   <h3 className="text-[20px] sm:text-[23px] font-semibold tracking-[-0.03em] leading-[1.2] text-ink">
@@ -83,9 +104,29 @@ export default function ResearchSection() {
                       </span>
                     ))}
                   </div>
+                  {!hasCerts && item.links.length > 0 && (
+                    <div className="flex lg:hidden flex-wrap gap-2 pt-2">
+                      {item.links.map((lk) => (
+                        <a
+                          key={lk.label}
+                          href={lk.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="wave-target inline-flex items-center gap-1 text-[12px] font-semibold px-3.5 py-1.5 rounded-full border border-ink/25 hover:border-ink transition-colors"
+                        >
+                          <span className="wave-window">
+                            <span className="wave-glyph" data-char={lk.label}>
+                              {lk.label}
+                            </span>
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* Large readable certificate & recognition showcase */}
+                {/* Large readable certificate showcase OR animated editorial SVG sketch */}
                 {hasCerts ? (
                   <div className="lg:col-span-5 flex flex-col gap-4">
                     <button
@@ -134,23 +175,8 @@ export default function ResearchSection() {
                     )}
                   </div>
                 ) : (
-                  <div className="lg:col-span-3 flex flex-wrap lg:justify-end gap-2">
-                    {item.links.map((lk) => (
-                      <a
-                        key={lk.label}
-                        href={lk.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="wave-target inline-flex items-center gap-1 text-[12px] font-semibold px-3.5 py-1.5 rounded-full border border-ink/25 hover:border-ink transition-colors"
-                      >
-                        <span className="wave-window">
-                          <span className="wave-glyph" data-char={lk.label}>
-                            {lk.label}
-                          </span>
-                        </span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                    ))}
+                  <div className="lg:col-span-4 flex lg:justify-end">
+                    <ResearchSketch id={item.id} />
                   </div>
                 )}
               </article>

@@ -1127,3 +1127,95 @@ body::before {
 .preloader-rule.is-expanded {
   width: min(260px, 56vw);
 }
+
+/* ====== Lightweight Animated Editorial Research Sketches (Pure CSS + SVG) ====== */
+@keyframes sketch-dash-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -64;
+  }
+}
+
+@keyframes sketch-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sketch-pulse-soft {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes sketch-breathe-y {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+.research-sketch .sketch-draw {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.research-sketch[data-entered="true"] .sketch-draw {
+  stroke-dashoffset: 0;
+}
+
+.research-sketch .sketch-flow {
+  animation: sketch-dash-flow 6s linear infinite;
+}
+
+.research-sketch .sketch-flow-slow {
+  animation: sketch-dash-flow 9.5s linear infinite;
+}
+
+.research-sketch .sketch-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sketch-spin 26s linear infinite;
+}
+
+.research-sketch .sketch-orbit-spin {
+  transform-origin: 0px 0px;
+  animation: sketch-spin 7.5s linear infinite;
+}
+
+.research-sketch .sketch-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sketch-pulse-soft 3.4s ease-in-out infinite;
+}
+
+.research-sketch .sketch-breathe {
+  animation: sketch-breathe-y 4.8s ease-in-out infinite;
+}
+
+.research-sketch[data-playing="false"] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .research-sketch .sketch-draw {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+  .research-sketch * {
+    animation: none !important;
+  }
+}
