@@ -1,14 +1,40 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import Nav from "@/components/layout/Nav";
-import IntroGate from "@/components/layout/IntroGate";
-
+import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import "./globals.css";
+import Preloader from "@/components/layout/Preloader";
+import SiteHeader from "@/components/layout/SiteHeader";
+import FooterCrowd from "@/components/layout/FooterCrowd";
+import {
+  SITE_NAME,
+  SITE_ROLE,
+  SITE_DESCRIPTION,
+  SITE_URL,
+  OG_IMAGE,
+} from "@/lib/seo";
 
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "900"] });
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
 
-import { SITE_NAME, SITE_ROLE, SITE_DESCRIPTION, SITE_URL, OG_IMAGE } from "@/lib/seo";
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f4f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#171716" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -17,12 +43,35 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
-  keywords: ["Backend Developer", "Machine Learning", "Data Systems", "Semantic Search", "Portfolio"],
-  authors: [{ name: SITE_NAME }],
+  category: "technology",
+  keywords: [
+    "Gurarpit Singh",
+    "Applied AI Engineer",
+    "ML Systems Researcher",
+    "ICMR",
+    "Adobe Student Insider",
+    "Project LEAN",
+    "ARES",
+    "VibroBraille",
+    "AETHER",
+    "LLM Compression",
+    "Model Calibration",
+    "Lean 4 Formal Verification",
+    "Quantum Error Correction",
+    "Assistive Technology",
+    "New Delhi",
+  ],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
+  publisher: SITE_NAME,
+  formatDetection: {
+    email: true,
+    telephone: true,
+    address: false,
+  },
   openGraph: {
     title: `${SITE_NAME} | ${SITE_ROLE}`,
-    description: "Building reliable backend systems and data-driven decision-support tools.",
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
@@ -30,16 +79,17 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — Backend & ML Systems`,
+        type: "image/webp",
+        alt: `${SITE_NAME} — ${SITE_ROLE}`,
       },
     ],
-    locale: "en_US",
+    locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} | ${SITE_ROLE}`,
-    description: "Building backend-driven ML and data systems focused on decision support.",
+    description: SITE_DESCRIPTION,
     images: [OG_IMAGE],
     creator: "@GurarpitS66760",
   },
@@ -59,39 +109,141 @@ export const metadata: Metadata = {
   },
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: `${SITE_NAME} — Portfolio`,
+      description: SITE_DESCRIPTION,
+      publisher: { "@id": `${SITE_URL}/#person` },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      image: `${SITE_URL}/media/gurarpit-portrait.webp`,
+      jobTitle: SITE_ROLE,
+      email: "mailto:gurarpit.sml@gmail.com",
+      telephone: "+91-9805074750",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "New Delhi",
+        addressCountry: "IN",
+      },
+      worksFor: [
+        {
+          "@type": "Organization",
+          name: "Indian Council of Medical Research (ICMR)",
+          url: "https://www.icmr.gov.in/",
+        },
+        {
+          "@type": "Organization",
+          name: "Adobe",
+          url: "https://www.adobe.com/",
+        },
+      ],
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Vivekananda Institute of Professional Studies (VIPS-TC), GGSIPU",
+        url: "https://vipstc.edu.in/",
+      },
+      sameAs: [
+        "https://www.linkedin.com/in/gurarpitsinghh/",
+        "https://github.com/gurarpitzz",
+        "https://scholar.google.com/citations?user=VDbqG9cAAAAJ&hl=en",
+        "https://bocciaindia.com/",
+      ],
+      knowsAbout: [
+        "Applied AI",
+        "Machine Learning Systems",
+        "Model Calibration",
+        "LLM Compression",
+        "Evaluation Harnesses",
+        "Formal Verification in Lean 4",
+        "Scientific Computing",
+        "Assistive Technology",
+        "Cyber Deception",
+      ],
+    },
+    {
+      "@type": "ScholarlyArticle",
+      name: "Scalable Contact-Gated Stochastic Operators and Universal Reduction Laws for Macromolecular Protein Dynamics, Allostery, and Kinetics",
+      author: [{ "@type": "Person", name: SITE_NAME }],
+      url: "https://www.biorxiv.org/content/10.64898/2026.11.01.763458v1",
+      datePublished: "2026-11-01",
+      publisher: { "@type": "Organization", name: "bioRxiv" },
+    },
+    {
+      "@type": "ScholarlyArticle",
+      name: "ARES: Autonomous Real-time Evaluation System",
+      author: [{ "@type": "Person", name: SITE_NAME }],
+      url: "https://www.researchsquare.com/article/rs-6973364/v1",
+      datePublished: "2025-10-14",
+      publisher: { "@type": "Organization", name: "Research Square" },
+    },
+    {
+      "@type": "ScholarlyArticle",
+      name: "AETHER: Autonomous Evolving Tamper-Proof Honeypot Ecosystem with Reactive Intelligence",
+      author: [{ "@type": "Person", name: SITE_NAME }],
+      url: "https://www.techrxiv.org/users/938624/articles/1308701-aether-autonomous-evolving-tamper-proof-honeypot-ecosystem-with-reactive-intelligence",
+      datePublished: "2025-07-17",
+      publisher: { "@type": "Organization", name: "TechRxiv" },
+    },
+  ],
+};
+
+const themeInitScript = `
+(function() {
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'dark' || t === 'light') {
+      document.documentElement.setAttribute('data-theme', t);
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <link
+          rel="preload"
+          as="image"
+          href="/media/gurarpit-portrait.webp"
+          type="image/webp"
+          fetchPriority="high"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <GoogleAnalytics gaId="G-W8CHP25CZN" />
-      <body className={`${inter.className} min-h-screen relative overflow-x-hidden bg-[#0a0a0b] text-foreground`}>
-        <IntroGate>
-          <Nav />
-          <main>{children}</main>
-          <footer className="py-24 px-6 md:px-12 lg:px-24 border-t border-white/5 bg-[#0a0a0b]">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-              <div className="space-y-4 text-center md:text-left">
-                <div className="text-xl font-bold tracking-tighter text-white">
-                  GS<span className="text-primary">.</span>
-                </div>
-                <p className="text-[12px] font-medium text-foreground/30 max-w-xs leading-relaxed">
-                  Building reliable backend systems and extracting meaning from data.
-                </p>
-              </div>
-              <div className="flex flex-col items-center md:items-end gap-2">
-                <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-foreground/20">
-                  © 2026 Gurarpit Singh // All Rights Reserved
-                </p>
-                <p className="text-[9px] font-mono text-foreground/10 uppercase tracking-widest">
-                  Built with Next.js & Framer Motion
-                </p>
-              </div>
-            </div>
-          </footer>
-        </IntroGate>
+      <body className="min-h-screen bg-canvas text-ink antialiased overflow-x-hidden">
+        <Preloader />
+        <SiteHeader />
+        <main>{children}</main>
+        <FooterCrowd />
       </body>
     </html>
   );
