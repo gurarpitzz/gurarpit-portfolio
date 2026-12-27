@@ -188,7 +188,7 @@ export default function FooterCrowd() {
           ? ch - targetH + targetH * (0.12 + 0.08 * hash(i + 4))
           : ch * (0.14 + 0.12 * hash(i + 4));
 
-        const speed = (isFront ? 1.05 : 0.7) * (0.88 + 0.24 * hash(i + 97));
+        const speed = (isFront ? 1.05 : 0.7) * 0.75 * (0.88 + 0.24 * hash(i + 97));
         const direction: 1 | -1 = isFront ? -1 : 1;
         const phase = (idxInLayer + 0.55 * hash(i + 41)) / layerCount;
 
