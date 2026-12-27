@@ -1,3 +1,12 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS (preserve /.well-known/ for Bluehost AutoSSL)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
 <IfModule mod_dir.c>
   DirectoryIndex index.html
 </IfModule>

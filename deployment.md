@@ -2,25 +2,15 @@
 
 This portfolio builds to a **100% static HTML/CSS/JS/WebP bundle (`out/`)** using Next.js `output: "export"`. It runs cleanly with **zero Node.js server required** on Bluehost Shared Hosting (cPanel Apache) and also deploys directly on Vercel or any static host.
 
-## Option 1: Bluehost cPanel (Git™ Version Control)
+## Option 1: Bluehost cPanel (1-Click Pull — Zero Deploy Button Needed)
 
-Because the pre-built `out/` folder and `.cpanel.yml` are committed to `main`:
+Because `gurarpit.in`'s Document Root points directly to `/home1/tstpllmy/public_html/gurarpit-portfolio`, the root `.htaccess` transparently serves the pre-built `out/` bundle at `https://gurarpit.in/`, forces HTTPS, preserves `/.well-known/` for AutoSSL, and blocks web access to `.git` and source files.
 
-1. **Important**: In **cPanel → Git™ Version Control**, clone the repository **outside `public_html`** to:
-   `/home1/tstpllmy/repositories/gurarpit-portfolio`
-   *(Cloning inside `/home1/tstpllmy/public_html/` can trigger cPanel's `"The system cannot deploy"` lock and expose `.git` or `.cpanel.yml` to Apache.)*
-2. Open **Manage** → **Pull or Deploy** → click **Update from Remote**.
-3. Click **Deploy HEAD Commit**.
-   - `.cpanel.yml` copies `out/*` and `out/.htaccess` into `/home1/tstpllmy/public_html/` in under a second while preserving `.well-known/` and `cgi-bin/`.
-4. For HTTPS (`https://gurarpit.in`), run **cPanel → SSL/TLS Status → Run AutoSSL** once DNS points to Bluehost.
+1. Open **cPanel → Git™ Version Control → Manage → Pull or Deploy**.
+2. Click **Update from Remote**.
+3. Open `https://gurarpit.in` — live immediately (no **Deploy HEAD Commit** needed!).
 
-### 1-Line cPanel Terminal Fallback (Immediate Fix)
-
-If you want `https://gurarpit.in` live immediately from the existing clone in `public_html/gurarpit-portfolio`:
-
-```bash
-cd /home1/tstpllmy/public_html/gurarpit-portfolio && git pull origin main && rm -rf /home1/tstpllmy/public_html/_next && cp -rf out/. /home1/tstpllmy/public_html/
-```
+*(Optional)*: In **cPanel → Domains → Manage**, you can also change `gurarpit.in`'s Document Root directly to `/public_html/gurarpit-portfolio/out` and toggle **Force HTTPS Redirect** on — `out/.htaccess` already supports that setup cleanly as well.
 
 ## Option 2: Vercel
 

@@ -1,0 +1,30 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS (preserve /.well-known/ for Bluehost AutoSSL)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Block web access to Git metadata and Next.js source files
+  RewriteRule ^(\.git|\.cpanel\.yml|src|scripts|package\.json|package-lock\.json|next\.config\.mjs|tsconfig\.json|tailwind\.config\.js|postcss\.config\.mjs|deployment\.md|README\.md)(/|$) - [F,L]
+
+  # Clean /resume redirect
+  RewriteRule ^resume/?$ https://drive.google.com/file/d/1zPoU_TYWAA84uZKhkZo91gT70_AnCwlB/view?usp=sharing [L,R=302]
+
+  # Serve out/index.html at domain root
+  RewriteRule ^$ out/index.html [L]
+
+  # Serve nested directory index.html inside out/ without exposing /out/ in URL
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{REQUEST_URI} !^/out/
+  RewriteCond %{DOCUMENT_ROOT}/out/$1/index.html -f
+  RewriteRule ^(.+?)/?$ out/$1/index.html [L]
+
+  # Serve all remaining static assets (_next/, media/, footer/, logos/, robots.txt, etc.) from out/
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{REQUEST_URI} !^/out/
+  RewriteRule ^(.*)$ out/$1 [L]
+</IfModule>
+
+ErrorDocument 404 /out/404.html
