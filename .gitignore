@@ -11,7 +11,7 @@
 
 # next.js
 /.next/
-/out/
+# /out/ is committed intentionally for zero-Node Bluehost cPanel static deployment
 
 # production
 /build
