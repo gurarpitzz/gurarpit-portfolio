@@ -2,5 +2,5 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home1/tstpllmy/public_html/
-    - /bin/rm -rf ${DEPLOYPATH}_next
-    - /bin/cp -rf out/. $DEPLOYPATH
+    - /bin/cp -R out/* $DEPLOYPATH
+    - /bin/cp out/.htaccess $DEPLOYPATH

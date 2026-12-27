@@ -6,13 +6,21 @@ This portfolio builds to a **100% static HTML/CSS/JS/WebP bundle (`out/`)** usin
 
 Because the pre-built `out/` folder and `.cpanel.yml` are committed to `main`:
 
-1. Open **cPanel → Git™ Version Control → Manage** for `gurarpit-portfolio`.
-   *(If you see `API request failed: 0 - Unknown Error`, simply refresh the cPanel tab or sign in again first.)*
-2. Click the **Pull or Deploy** tab → **Update from Remote**.
+1. **Important**: In **cPanel → Git™ Version Control**, clone the repository **outside `public_html`** to:
+   `/home1/tstpllmy/repositories/gurarpit-portfolio`
+   *(Cloning inside `/home1/tstpllmy/public_html/` can trigger cPanel's `"The system cannot deploy"` lock and expose `.git` or `.cpanel.yml` to Apache.)*
+2. Open **Manage** → **Pull or Deploy** → click **Update from Remote**.
 3. Click **Deploy HEAD Commit**.
-   - `.cpanel.yml` automatically copies the static contents of `out/.` (including `index.html`, `404.html`, `.htaccess`, `_next/`, `media/`, `footer/`, `logos/`, `projects/`, `resume/`, `robots.txt`, `sitemap.xml`, and `manifest.webmanifest`) into `/home1/tstpllmy/public_html/`.
-   - It does **not** delete `.well-known/`, `cgi-bin/`, or `gurarpit-portfolio/`.
+   - `.cpanel.yml` copies `out/*` and `out/.htaccess` into `/home1/tstpllmy/public_html/` in under a second while preserving `.well-known/` and `cgi-bin/`.
 4. For HTTPS (`https://gurarpit.in`), run **cPanel → SSL/TLS Status → Run AutoSSL** once DNS points to Bluehost.
+
+### 1-Line cPanel Terminal Fallback (Immediate Fix)
+
+If you want `https://gurarpit.in` live immediately from the existing clone in `public_html/gurarpit-portfolio`:
+
+```bash
+cd /home1/tstpllmy/public_html/gurarpit-portfolio && git pull origin main && rm -rf /home1/tstpllmy/public_html/_next && cp -rf out/. /home1/tstpllmy/public_html/
+```
 
 ## Option 2: Vercel
 
