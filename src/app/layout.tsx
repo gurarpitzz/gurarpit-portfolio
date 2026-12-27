@@ -225,6 +225,17 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-KQRJ3DPK"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link
           rel="preload"
@@ -240,6 +251,14 @@ export default function RootLayout({
       </head>
       <GoogleAnalytics gaId="G-W8CHP25CZN" />
       <body className="min-h-screen bg-canvas text-ink antialiased overflow-x-hidden">
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-KQRJ3DPK"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         <Preloader />
         <SiteHeader />
         <main>{children}</main>

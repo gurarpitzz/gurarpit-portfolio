@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
   const projectEntries: MetadataRoute.Sitemap = slugs.map((s) => ({
-    url: `${SITE_URL}/projects/${s.params.slug}`,
+    url: `${SITE_URL}/projects/${s.params.slug}/`,
     lastModified: now,
     changeFrequency: "monthly",
     priority: 0.8,
@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     {
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       lastModified: now,
       changeFrequency: "weekly",
       priority: 1.0,

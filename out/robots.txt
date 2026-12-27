@@ -2,5 +2,5 @@ User-Agent: *
 Allow: /
 Disallow: /api/
 
-Host: https://www.gurarpit.in
-Sitemap: https://www.gurarpit.in/sitemap.xml
+Host: https://gurarpit.in
+Sitemap: https://gurarpit.in/sitemap.xml
