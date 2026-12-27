@@ -198,6 +198,12 @@ export default function ExperienceRoadmap() {
               <p className="text-[13.5px] leading-[1.58] text-ink-soft">
                 {stop.summary}
               </p>
+
+              {stop.extraPoint && (
+                <p className="mt-2.5 pl-3 border-l border-ink/25 text-[13px] leading-[1.55] text-ink-soft">
+                  {stop.extraPoint}
+                </p>
+              )}
             </article>
           ))}
         </div>
@@ -277,6 +283,11 @@ export default function ExperienceRoadmap() {
                 <p className="text-[14px] text-ink-soft leading-relaxed pt-0.5">
                   {stop.summary}
                 </p>
+                {stop.extraPoint && (
+                  <p className="mt-2 pl-3 border-l border-ink/25 text-[13.5px] leading-relaxed text-ink-soft">
+                    {stop.extraPoint}
+                  </p>
+                )}
               </div>
             </article>
           ))}

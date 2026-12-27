@@ -58,6 +58,7 @@ export interface ExperienceStop {
   badge?: string;
   current?: boolean;
   summary: string;
+  extraPoint?: string;
   highlights: string[];
 }
 
@@ -638,8 +639,10 @@ export const EXPERIENCE_STOPS: ExperienceStop[] = [
     current: true,
     summary:
       "1 of 4 selected nationwide to deliver an Ignite Talk at Adobe's inaugural Student Insider Summit.",
+    extraPoint:
+      "Partner with Adobe product teams via ongoing 1-on-1 AI product feedback sessions and Student Spaces prompt/UX audits—surfacing engineering issues, edge-case bugs, and user workflows into actionable product roadmap recommendations.",
     highlights: [
-      "Partner with Adobe product teams via 1-on-1 AI feedback & Student Spaces UX audits.",
+      "Partner with Adobe product teams via ongoing 1-on-1 AI product feedback sessions and Student Spaces prompt/UX audits—surfacing engineering issues, edge-case bugs, and user workflows into actionable product roadmap recommendations.",
     ],
   },
   {
