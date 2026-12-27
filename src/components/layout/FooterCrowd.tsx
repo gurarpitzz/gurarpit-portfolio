@@ -153,20 +153,18 @@ export default function FooterCrowd() {
       width = cw;
       height = ch;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const portraitH = portrait.getBoundingClientRect().height || ch * 0.9;
+      const dprCheck = portrait.getBoundingClientRect().height;
+      void dprCheck;
 
       canvases.forEach((c) => {
         c.width = Math.round(width * dpr);
         c.height = Math.round(height * dpr);
       });
 
-      // Exact dense street crowd proportions reverse-engineered from aswinpanengal.me
+      // Scale walkers directly to full stage height `ch` (no 310px cap)
+      // so the crowd spans ~92-96% of the white band on every viewport
       const isDesktop = width >= 600;
-      const scaleN = Math.min(1, portraitH / 310);
-      const widthScale = width / (1440 * scaleN);
-      const counts = isDesktop
-        ? [25, 16]
-        : [Math.max(10, Math.round(25 * widthScale)), Math.max(7, Math.round(16 * widthScale))];
+      const counts = isDesktop ? [30, 20] : [15, 11];
       const total = counts[0] + counts[1];
 
       walkers = Array.from({ length: total }, (_, i) => {
@@ -178,22 +176,27 @@ export default function FooterCrowd() {
         const aspect =
           img && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 0.62;
 
-        // Slightly taller back-row heads align with Gurarpit's shoulders/chest;
-        // tall front-row pedestrians cross his waist and legs without covering his face
-        const targetH = (isFront ? 255 + 32 * hash(i + 8) : 185 + 35 * hash(i + 8)) * scaleN;
-        const targetW = Math.min(targetH * aspect, targetH * 0.85);
+        // Back-row walkers (layer 0, BEHIND Gurarpit) fill the skyline at 14%-26%
+        // so the top of GURARPIT. peeks subtly between heads without ever swallowing his face;
+        // tall front-row pedestrians (layer 1, IN FRONT) glide across his chest/torso/legs (33%-45% down)
+        const targetH = isFront
+          ? ch * (0.64 + 0.12 * hash(i + 8))
+          : ch * (0.58 + 0.12 * hash(i + 8));
+        const targetW = Math.min(targetH * aspect, targetH * 0.84);
 
         const topY = isFront
-          ? ch - targetH + 32 * scaleN + 16 * hash(i + 4)
-          : ch - portraitH + 10 + 26 * hash(i + 4);
+          ? ch - targetH + targetH * (0.12 + 0.08 * hash(i + 4))
+          : ch * (0.14 + 0.12 * hash(i + 4));
 
         const speed = (isFront ? 1.05 : 0.7) * (0.88 + 0.24 * hash(i + 97));
         const direction: 1 | -1 = isFront ? -1 : 1;
         const phase = (idxInLayer + 0.85 * hash(i + 41)) / layerCount;
 
+        // Strictly separate back row behind Gurarpit & front row in front of him
+        // so his maroon turban, face & beard stay calmly visible on both desktop and phone
         return {
           spriteIdx,
-          layer: (isFront || idxInLayer % 4 === 0 ? (isFront ? 1 : 0) : 0) as 0 | 1,
+          layer: (isFront ? 1 : 0) as 0 | 1,
           w: targetW,
           h: targetH,
           baseline: topY,
@@ -270,46 +273,30 @@ export default function FooterCrowd() {
   return (
     <footer className="site-footer">
       {/* Top Black Editorial Band */}
-      <div className="editorial-wrap grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 pb-2">
-        <div className="md:col-span-4 space-y-2.5">
-          <h2 className="text-[28px] font-bold tracking-[-0.04em] leading-none text-[#f8f7f4]">
-            {PROFILE.firstName}.
-          </h2>
-          <p className="text-[13px] text-[#b5b5b5] max-w-[26ch] leading-relaxed">
-            {PROFILE.footerRole}
-          </p>
+      <div className="footer-top editorial-wrap">
+        <div className="footer-identity">
+          <h2>{PROFILE.firstName}.</h2>
+          <p>{PROFILE.footerRole}</p>
         </div>
 
-        <div className="md:col-span-5 space-y-3">
-          <p className="text-[12px] text-[#b5b5b5] font-medium">Explore</p>
-          <nav
-            aria-label="Footer navigation"
-            className="flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] font-medium"
-          >
+        <nav className="footer-nav" aria-label="Footer navigation">
+          <p>Explore</p>
+          <div>
             {EXPLORE_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-[#f8f7f4] hover:opacity-75 transition-opacity"
-              >
+              <a key={item.href} href={item.href}>
                 {item.label}
               </a>
             ))}
-          </nav>
-        </div>
+          </div>
+        </nav>
 
-        <div className="md:col-span-3 space-y-2 md:text-right">
-          <p className="text-[12px] text-[#b5b5b5] font-medium">Get in touch</p>
-          <a
-            href={`mailto:${PROFILE.email}`}
-            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#f8f7f4] hover:opacity-75 transition-opacity"
-          >
+        <div className="footer-contact">
+          <p>Get in touch</p>
+          <a href={`mailto:${PROFILE.email}`}>
             {PROFILE.email}
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
           </a>
-          <p className="text-[11px] text-[#b5b5b5] pt-0.5">
-            © 2026 {PROFILE.fullName}
-          </p>
+          <span>© 2026 {PROFILE.fullName}</span>
         </div>
       </div>
 

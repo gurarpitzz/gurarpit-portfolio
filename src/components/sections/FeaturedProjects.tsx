@@ -68,7 +68,7 @@ export default function FeaturedProjects() {
         </div>
 
         {/* 3-Column Interactive 3D Manila Folder Grid with Pointer Lean */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 mt-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 mt-12 max-w-[380px] mx-auto md:max-w-none">
           {PROJECTS.map((project) => (
             <div key={project.id} className="flex flex-col">
               <button
@@ -77,7 +77,7 @@ export default function FeaturedProjects() {
                 onPointerMove={handleLean}
                 onPointerLeave={resetLean}
                 aria-label={`Open ${project.title} project folder`}
-                className="folder-scene text-left w-full focus-visible:outline-none group"
+                className="folder-scene text-left w-full focus-visible:outline-none group active:scale-[0.985] transition-transform duration-150"
               >
                 <div className="folder-inner">
                   {/* Back folder silhouette with tab */}

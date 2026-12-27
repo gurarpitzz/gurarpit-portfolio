@@ -384,12 +384,12 @@ export default function SiteHeader() {
   return (
     <>
       <header className="site-header">
-        <div className="flex items-center justify-between h-[60px] px-4 rounded-full bg-[#141414] text-[#f8f7f4] shadow-[0_14px_40px_rgba(0,0,0,0.22)] border border-white/10">
+        <div className="flex items-center justify-between h-[60px] px-4 rounded-full bg-[#141414] text-[#f8f7f4] shadow-[0_14px_40px_rgba(0,0,0,0.22)] border border-white/10 overflow-hidden">
           <a
             href="#top"
             onClick={() => window.dispatchEvent(new Event("hero-replay"))}
             aria-label={`${PROFILE.fullName}, home`}
-            className="text-[20px] font-semibold tracking-[-0.04em] pl-1 hover:opacity-85 transition-opacity"
+            className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.04em] pl-1 hover:opacity-85 transition-opacity"
           >
             <span ref={wordmarkRef} className="wordmark-text">
               {PROFILE.firstName}

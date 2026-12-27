@@ -136,7 +136,7 @@ export default function HeroAbout() {
           el.animate(
             [
               {
-                transform: `perspective(600px) translateY(${100 * dir}%) rotateX(${-75 * dir}deg) scaleY(0.7)`,
+                transform: `perspective(600px) translateY(${88 * dir}%) rotateX(${-68 * dir}deg) scaleY(0.76)`,
                 opacity: 0,
               },
               {
@@ -197,7 +197,7 @@ export default function HeroAbout() {
       card.style.transform = `perspective(1200px) translate(${dx * (1 - current)}px, ${dy * (1 - current)}px) scale(${sx}, ${sy}) rotateY(${180 * ease}deg)`;
       card.style.borderRadius = `${rStart + (rEnd - rStart) * current}px`;
       card.style.willChange = current > 0 && current < 1 ? "transform" : "auto";
-      section.classList.toggle("portrait-motion-active", true);
+      section.classList.toggle("portrait-motion-active", target > 0 || current > 0);
     };
 
     const tick = (ts: number) => {
@@ -216,8 +216,9 @@ export default function HeroAbout() {
     };
 
     const onScroll = () => {
-      if (!mqMotion.matches || window.innerWidth < 1024) return;
+      if (!mqMotion.matches) return;
       target = Math.max(0, Math.min(1, (window.scrollY - startY) / travel));
+      section.classList.toggle("portrait-motion-active", target > 0 || current > 0);
       if (!rafId && target !== current) {
         rafId = requestAnimationFrame(tick);
       }
@@ -229,7 +230,7 @@ export default function HeroAbout() {
       rafId = 0;
       lastTs = 0;
 
-      if (!mqMotion.matches || window.innerWidth < 1024) {
+      if (!mqMotion.matches) {
         section.classList.remove("portrait-motion-ready", "portrait-motion-active");
         return;
       }
@@ -243,9 +244,7 @@ export default function HeroAbout() {
         ? stage.getBoundingClientRect().height
         : document.documentElement.clientHeight;
 
-      const stickyTop = window.innerWidth < 1024
-        ? Math.max(88, (vh - bRect.height) / 2)
-        : Math.max(76, (vh - bRect.height) / 2);
+      const stickyTop = Math.max(92, vh - 24 - bRect.height);
       startY = secRect.top + window.scrollY;
       travel = bRect.top + window.scrollY - startY - stickyTop;
 
@@ -268,6 +267,7 @@ export default function HeroAbout() {
       card.style.top = `${stickyTop}px`;
 
       current = target = Math.max(0, Math.min(1, (window.scrollY - startY) / travel));
+      section.classList.toggle("portrait-motion-active", target > 0);
       applyTransform();
     };
 
@@ -352,22 +352,25 @@ export default function HeroAbout() {
             className="hero-title"
             aria-label={`${PROFILE.roleLine1} ${PROFILE.roleLine2}`}
           >
-            <span className="hero-word inline-flex items-center justify-center whitespace-nowrap">
-              <BracketMark side="open" />
-              {line1Chars.map((ch, i) => (
-                <span key={i} className="hero-letter inline-block">
-                  {ch === " " ? "\u00A0" : ch}
-                </span>
-              ))}
+            <span className="hero-line-mask block overflow-y-clip py-[0.04em]">
+              <span className="hero-word inline-flex items-center justify-center whitespace-nowrap">
+                <BracketMark side="open" />
+                {line1Chars.map((ch, i) => (
+                  <span key={i} className="hero-letter inline-block">
+                    {ch === " " ? "\u00A0" : ch}
+                  </span>
+                ))}
+              </span>
             </span>
-            <br />
-            <span className="hero-word inline-flex items-center justify-center whitespace-nowrap">
-              {line2Chars.map((ch, i) => (
-                <span key={i} className="hero-letter inline-block">
-                  {ch === " " ? "\u00A0" : ch}
-                </span>
-              ))}
-              <BracketMark side="close" />
+            <span className="hero-line-mask block overflow-y-clip py-[0.04em]">
+              <span className="hero-word inline-flex items-center justify-center whitespace-nowrap">
+                {line2Chars.map((ch, i) => (
+                  <span key={i} className="hero-letter inline-block">
+                    {ch === " " ? "\u00A0" : ch}
+                  </span>
+                ))}
+                <BracketMark side="close" />
+              </span>
             </span>
           </h1>
         </div>
@@ -399,8 +402,8 @@ export default function HeroAbout() {
       </div>
 
       {/* ACT 2: Asymmetric Editorial Bio Split */}
-      <div className="relative z-10 editorial-wrap py-24 sm:py-36">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+      <div className="relative z-10 editorial-wrap py-20 sm:py-32 lg:py-36">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
           {/* Left Greeting */}
           <div className="lg:col-span-4 space-y-5">
             <h2 className="text-[clamp(44px,5.6vw,78px)] font-semibold tracking-[-0.05em] leading-[0.94] text-ink">
@@ -415,9 +418,9 @@ export default function HeroAbout() {
             </p>
           </div>
 
-          {/* Center Bio Anchor (destination for the single flipped color portrait) */}
-          <div className="lg:col-span-4 flex justify-center">
-            <div ref={bioAnchorRef} className="bio-portrait w-full max-w-[260px] sm:max-w-[340px] mx-auto">
+          {/* Center Bio Anchor (destination for the single flipped color portrait; FIRST on mobile) */}
+          <div className="order-first lg:order-none lg:col-span-4 flex justify-center">
+            <div ref={bioAnchorRef} className="bio-portrait w-full max-w-[300px] sm:max-w-[340px] mx-auto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={PROFILE.portrait}

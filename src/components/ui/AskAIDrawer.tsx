@@ -83,14 +83,14 @@ export default function AskAIDrawer() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Ask AI about Gurarpit"
-        className={`fixed bottom-6 right-6 z-[90] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-canvas text-[13px] font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.28)] border border-canvas/10 transition-all duration-300 ${
+        className={`fixed right-4 bottom-[max(18px,env(safe-area-inset-bottom))] sm:bottom-6 sm:right-6 z-[90] inline-flex items-center justify-center gap-2 w-[46px] h-[46px] p-0 rounded-[14px] sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 sm:rounded-full bg-ink text-canvas text-[13px] font-semibold shadow-[0_12px_32px_rgba(0,0,0,0.28)] border border-canvas/10 transition-all duration-300 ${
           visible && !open
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-3 pointer-events-none"
         }`}
       >
-        <MessageSquare className="w-4 h-4" />
-        <span>Ask AI</span>
+        <MessageSquare className="w-4 h-4 shrink-0" />
+        <span className="hidden sm:inline">Ask AI</span>
       </button>
 
       {open && (
@@ -103,7 +103,7 @@ export default function AskAIDrawer() {
             aria-modal="true"
             aria-label="Gurarpit's AI Assistant"
             onClick={(e) => e.stopPropagation()}
-            className="fixed top-4 right-4 bottom-4 left-4 sm:left-auto sm:top-6 sm:right-6 sm:bottom-6 sm:w-[430px] flex flex-col rounded-[22px] bg-canvas text-ink border border-line shadow-[0_24px_64px_-24px_rgba(0,0,0,0.55)] overflow-hidden"
+            className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] top-auto h-[min(640px,calc(100dvh-24px))] sm:inset-auto sm:top-6 sm:right-6 sm:bottom-6 sm:h-auto sm:w-[430px] flex flex-col rounded-[20px] sm:rounded-[22px] bg-canvas text-ink border border-line shadow-[0_24px_64px_-24px_rgba(0,0,0,0.55)] overflow-hidden"
           >
             <div className="flex items-center justify-between px-6 py-5 border-b border-line">
               <div className="flex items-center gap-3">

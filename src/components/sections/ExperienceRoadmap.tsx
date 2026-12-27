@@ -1,21 +1,68 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { EXPERIENCE_STOPS } from "@/data/portfolio";
 
 export default function ExperienceRoadmap() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
+  const mobileRoadmapRef = useRef<HTMLDivElement | null>(null);
+  const mobilePathRef = useRef<SVGPathElement | null>(null);
+  const [mobileRoad, setMobileRoad] = useState({ d: "", width: 1, height: 1 });
 
-  // Scroll-scrubbed ink stroke along the sine-wave roadmap
+  // Measure dynamic curved vertical S-wave road for mobile/tablet
+  useEffect(() => {
+    const container = mobileRoadmapRef.current;
+    if (!container) return;
+
+    let disposed = false;
+    const measure = () => {
+      if (disposed) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const markers = Array.from(
+        container.querySelectorAll<HTMLElement>(".journey-stop-marker-mobile")
+      ).map((el) => {
+        const mr = el.getBoundingClientRect();
+        return {
+          x: mr.left - rect.left + mr.width / 2,
+          y: mr.top - rect.top + mr.height / 2,
+        };
+      });
+
+      if (markers.length < 2) return;
+      let d = `M ${markers[0].x} ${markers[0].y}`;
+      for (let i = 1; i < markers.length; i++) {
+        const p0 = markers[i - 1];
+        const p1 = markers[i];
+        const midY = (p0.y + p1.y) / 2;
+        d += ` C ${p0.x + 24} ${midY}, ${p1.x - 16} ${midY}, ${p1.x} ${p1.y}`;
+      }
+      setMobileRoad({ d, width: rect.width, height: rect.height });
+    };
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(container);
+    container.querySelectorAll(".journey-stop-mobile").forEach((el) => ro.observe(el));
+    measure();
+    document.fonts.ready.then(measure);
+
+    return () => {
+      disposed = true;
+      ro.disconnect();
+    };
+  }, []);
+
+  // Scroll-scrubbed ink stroke along both desktop sine-wave & mobile vertical S-wave
   useEffect(() => {
     const section = sectionRef.current;
-    const path = pathRef.current;
-    if (!section || !path) return;
+    if (!section) return;
 
     const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mqReduce.matches) {
-      path.style.strokeDashoffset = "0";
+      if (pathRef.current) pathRef.current.style.strokeDashoffset = "0";
+      if (mobilePathRef.current) mobilePathRef.current.style.strokeDashoffset = "0";
       return;
     }
 
@@ -24,10 +71,24 @@ export default function ExperienceRoadmap() {
       rafId = 0;
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight;
-      const start = vh * 0.85;
-      const end = vh * 0.25;
-      const progress = Math.max(0, Math.min(1, (start - rect.top) / Math.max(1, start - end)));
-      path.style.strokeDashoffset = String(1 - progress);
+
+      if (pathRef.current) {
+        const start = vh * 0.85;
+        const end = vh * 0.25;
+        const progress = Math.max(
+          0,
+          Math.min(1, (start - rect.top) / Math.max(1, start - end))
+        );
+        pathRef.current.style.strokeDashoffset = String(1 - progress);
+      }
+
+      if (mobilePathRef.current && mobileRoadmapRef.current) {
+        const mr = mobileRoadmapRef.current.getBoundingClientRect();
+        const start = vh * 0.78;
+        const total = Math.max(1, mr.height * 0.92);
+        const progress = Math.max(0, Math.min(1, (start - mr.top) / total));
+        mobilePathRef.current.style.strokeDashoffset = String(1 - progress);
+      }
     };
 
     const onScroll = () => {
@@ -42,7 +103,7 @@ export default function ExperienceRoadmap() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [mobileRoad.d]);
 
   const offsets = [0, 74, 14, 86, 22];
 
@@ -141,50 +202,82 @@ export default function ExperienceRoadmap() {
           ))}
         </div>
 
-        {/* Mobile / Tablet Vertical Timeline */}
-        <div className="lg:hidden relative pl-8 border-l border-line space-y-10">
-          {EXPERIENCE_STOPS.map((stop) => (
-            <article key={stop.org + stop.role} className="relative space-y-2">
-              <span
-                className={`absolute -left-[41px] top-1 w-4 h-4 rounded-full border border-ink ${
-                  stop.current ? "bg-ink" : "bg-canvas"
-                }`}
+        {/* Mobile / Tablet Curved Vertical S-Wave Roadmap */}
+        <div
+          ref={mobileRoadmapRef}
+          className="lg:hidden relative space-y-11 mt-2"
+        >
+          {mobileRoad.d && (
+            <svg
+              aria-hidden="true"
+              viewBox={`0 0 ${mobileRoad.width} ${mobileRoad.height}`}
+              preserveAspectRatio="none"
+              className="journey-road pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+            >
+              <path className="journey-road-base" d={mobileRoad.d} />
+              <path
+                ref={mobilePathRef}
+                pathLength={1}
+                style={{ strokeDashoffset: 1 }}
+                className="journey-road-ink"
+                d={mobileRoad.d}
               />
-              <div className="flex flex-wrap items-center gap-2">
-                {stop.badge && (
-                  <span className="px-2 py-0.5 rounded-[4px] bg-ink text-canvas text-[10.5px] font-semibold">
-                    {stop.badge}
+            </svg>
+          )}
+
+          {EXPERIENCE_STOPS.map((stop) => (
+            <article
+              key={stop.org + stop.role}
+              className="journey-stop-mobile relative z-10 grid grid-cols-[38px_minmax(0,1fr)] gap-5 items-start"
+            >
+              <div className="pt-0.5">
+                {stop.current ? (
+                  <span className="journey-stop-marker-mobile w-[38px] h-[38px] rounded-full bg-ink flex items-center justify-center shadow-[0_6px_18px_rgba(20,20,20,0.2)]">
+                    <span className="w-2.5 h-2.5 rounded-full bg-canvas" />
+                  </span>
+                ) : (
+                  <span className="journey-stop-marker-mobile w-[38px] h-[38px] rounded-full bg-canvas border border-ink flex items-center justify-center">
+                    <span className="w-2 h-2 rounded-full bg-ink" />
                   </span>
                 )}
-                <span className="text-[12px] text-ink-soft">{stop.period}</span>
               </div>
-              <h3 className="text-[20px] font-semibold tracking-[-0.03em] text-ink">
-                {stop.role}
-              </h3>
-              <div className="flex items-center gap-2.5 pt-0.5">
-                <span className="w-8 h-8 rounded-[8px] bg-white border border-black/10 p-1 flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(0,0,0,0.08)] overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={stop.logo}
-                    alt={stop.logoAlt}
-                    width={32}
-                    height={32}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-contain"
-                  />
-                </span>
-                <p className="text-[14px] font-medium text-ink/90 leading-snug">
-                  {stop.org}
-                  <span className="text-ink-soft font-normal">
-                    {" "}
-                    · {stop.location}
+
+              <div className="space-y-2 pt-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  {stop.badge && (
+                    <span className="px-2.5 py-0.5 rounded-[5px] bg-ink text-canvas text-[10.5px] font-semibold">
+                      {stop.badge}
+                    </span>
+                  )}
+                  <span className="text-[12px] text-ink-soft">{stop.period}</span>
+                </div>
+                <h3 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.03em] leading-[1.12] text-ink">
+                  {stop.role}
+                </h3>
+                <div className="flex items-center gap-2.5 pt-1">
+                  <span className="w-8 h-8 rounded-[8px] bg-white border border-black/10 p-1 flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(0,0,0,0.08)] overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={stop.logo}
+                      alt={stop.logoAlt}
+                      width={32}
+                      height={32}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain"
+                    />
                   </span>
+                  <div className="min-w-0">
+                    <p className="text-[14.5px] font-semibold text-ink/90 leading-snug">
+                      {stop.org}
+                    </p>
+                    <p className="text-[12px] text-ink-soft">{stop.location}</p>
+                  </div>
+                </div>
+                <p className="text-[14px] text-ink-soft leading-relaxed pt-0.5">
+                  {stop.summary}
                 </p>
               </div>
-              <p className="text-[14px] text-ink-soft leading-relaxed">
-                {stop.summary}
-              </p>
             </article>
           ))}
         </div>
