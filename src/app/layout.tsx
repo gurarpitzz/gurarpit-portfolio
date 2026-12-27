@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Preloader from "@/components/layout/Preloader";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -249,7 +248,6 @@ gtag('js', new Date());`,
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <GoogleAnalytics gaId="G-W8CHP25CZN" />
       <body className="min-h-screen bg-canvas text-ink antialiased overflow-x-hidden">
         <noscript>
           <iframe
