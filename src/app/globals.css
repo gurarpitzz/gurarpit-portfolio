@@ -901,6 +901,7 @@ body::before {
   align-items: center;
   gap: 12px;
   min-height: 62px;
+  padding-right: 116px;
 }
 
 @media (max-width: 600px) {
@@ -970,6 +971,7 @@ body::before {
   .footer-scene-bottom {
     min-height: 78px;
     padding-right: 68px;
+    padding-block: 14px;
   }
 }
 

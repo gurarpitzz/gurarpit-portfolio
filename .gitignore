@@ -31,6 +31,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# live visitor counter store (never overwrite server data on git pull)
+.visitors-store.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

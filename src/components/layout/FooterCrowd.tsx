@@ -41,6 +41,48 @@ export default function FooterCrowd() {
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [ready, setReady] = useState(false);
+  const [visitors, setVisitors] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const key = "gs_unique_visitor_v1";
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = window.localStorage.getItem(key) === "1";
+    } catch {
+      alreadyCounted = false;
+    }
+
+    fetch("/api/visitors.php", {
+      method: alreadyCounted ? "GET" : "POST",
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        const parsed =
+          data && typeof data.count === "number" && Number.isFinite(data.count)
+            ? Math.max(1000, Math.floor(data.count))
+            : null;
+        if (parsed !== null) {
+          setVisitors(parsed);
+          try {
+            window.localStorage.setItem(key, "1");
+          } catch {
+            // ignore storage errors
+          }
+        } else {
+          setVisitors(1001);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setVisitors(1001);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const stateRef = useRef({
     paused: false,
@@ -365,9 +407,22 @@ export default function FooterCrowd() {
         </button>
 
         <div className="footer-scene-bottom editorial-wrap">
-          <small className="text-[10px] text-[#b5b5b5]">
-            Finally, some traffic on my website.
-          </small>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <small className="text-[10px] text-[#b5b5b5]">
+              Finally, some traffic on my website.
+            </small>
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-white/15 bg-white/[0.06] font-mono text-[10.5px] text-[#e8e7e3] tabular-nums"
+              aria-live="polite"
+            >
+              <span
+                aria-hidden="true"
+                className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+              />
+              <span>{(visitors ?? 1000).toLocaleString("en-US")}</span>
+              <span className="text-[#a8a8a3]">unique visitors</span>
+            </span>
+          </div>
         </div>
       </div>
     </footer>

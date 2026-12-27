@@ -6,7 +6,8 @@
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # Block web access to Git metadata and Next.js source files
+  # Block web access to Git metadata, Next.js source files, and visitor store
+  RewriteRule (^|/)(\.visitors-store\.json)$ - [F,L]
   RewriteRule ^(\.git|\.cpanel\.yml|src|scripts|package\.json|package-lock\.json|next\.config\.mjs|tsconfig\.json|tailwind\.config\.js|postcss\.config\.mjs|deployment\.md|README\.md)(/|$) - [F,L]
 
   # Clean /resume redirect

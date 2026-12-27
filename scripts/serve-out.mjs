@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -6,6 +7,10 @@ const PORT = Number(process.env.PORT) || 3000;
 const OUT_DIR = path.resolve(process.cwd(), "out");
 const RESUME_URL =
   "https://drive.google.com/file/d/1zPoU_TYWAA84uZKhkZo91gT70_AnCwlB/view?usp=sharing";
+
+const BASE_VISITORS = 1000;
+let localVisitorCount = BASE_VISITORS;
+const localVisitorHashes = new Set();
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -36,7 +41,37 @@ function safeResolve(urlPath) {
 }
 
 const server = http.createServer((req, res) => {
-  const reqPath = (req.url || "/").split("?")[0];
+  const parsed = new URL(req.url || "/", `http://localhost:${PORT}`);
+  const reqPath = parsed.pathname;
+
+  if (reqPath === "/api/visitors.php") {
+    const shouldCount =
+      req.method === "POST" || parsed.searchParams.get("hit") === "1";
+    let counted = false;
+
+    if (shouldCount) {
+      const ip = req.socket.remoteAddress || "unknown";
+      const ua = req.headers["user-agent"] || "unknown";
+      const fp = crypto
+        .createHash("sha256")
+        .update(`${ip}|${ua}|gurarpit-in-v1`)
+        .digest("hex")
+        .slice(0, 16);
+
+      if (!localVisitorHashes.has(fp)) {
+        localVisitorHashes.add(fp);
+        localVisitorCount += 1;
+        counted = true;
+      }
+    }
+
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    });
+    res.end(JSON.stringify({ count: localVisitorCount, counted }));
+    return;
+  }
 
   if (reqPath === "/resume" || reqPath === "/resume/") {
     res.writeHead(302, { Location: RESUME_URL });

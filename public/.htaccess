@@ -1,6 +1,9 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Block web access to persistent visitor store
+  RewriteRule (^|/)(\.visitors-store\.json)$ - [F,L]
+
   # Force HTTPS (preserve /.well-known/ for Bluehost AutoSSL)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{REQUEST_URI} !^/\.well-known/
