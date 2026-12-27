@@ -164,7 +164,7 @@ export default function FooterCrowd() {
       // Scale walkers directly to full stage height `ch` (no 310px cap)
       // so the crowd spans ~92-96% of the white band on every viewport
       const isDesktop = width >= 600;
-      const counts = isDesktop ? [30, 20] : [15, 11];
+      const counts = isDesktop ? [22, 15] : [11, 8];
       const total = counts[0] + counts[1];
 
       walkers = Array.from({ length: total }, (_, i) => {
@@ -190,7 +190,7 @@ export default function FooterCrowd() {
 
         const speed = (isFront ? 1.05 : 0.7) * (0.88 + 0.24 * hash(i + 97));
         const direction: 1 | -1 = isFront ? -1 : 1;
-        const phase = (idxInLayer + 0.85 * hash(i + 41)) / layerCount;
+        const phase = (idxInLayer + 0.55 * hash(i + 41)) / layerCount;
 
         // Strictly separate back row behind Gurarpit & front row in front of him
         // so his maroon turban, face & beard stay calmly visible on both desktop and phone
